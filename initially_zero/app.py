@@ -29,3 +29,10 @@ def create_user(user: UserSchema):
     )
     database.append(user_with_id)
     return user_with_id
+
+
+@app.get(
+    '/users/', status_code=HTTPStatus.OK, response_model=list[UserSchemaPublic]
+)
+def read_user():
+    return database
