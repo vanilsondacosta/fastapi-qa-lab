@@ -1,14 +1,26 @@
 from http import HTTPStatus
 
-from fastapi.testclient import TestClient
 
-from initially_zero.app import app
-
-client = TestClient(app)
-
-
-def test_root_must_return_hello_world():
+def test_root_must_return_hello_world(client):
     response = client.get('/')
 
     assert response.json() == {'message': 'Olá, mundo!'}
     assert response.status_code == HTTPStatus.OK
+
+
+def test_create_user(client):
+    response = client.post(
+        '/users/',
+        json={
+            'userName': 'Vanilson',
+            'userEmail': 'vanilson@gmail.com',
+            'userPassword': '12345',
+        },
+    )
+
+    assert response.status_code == HTTPStatus.CREATED
+    assert response.json() == {
+        'userName': 'Vanilson',
+        'userEmail': 'vanilson@gmail.com',
+        'userId': 1,
+    }
