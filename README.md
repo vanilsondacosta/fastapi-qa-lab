@@ -19,12 +19,15 @@ As dependências estão registradas em `pyproject.toml` e fixadas em `poetry.loc
 
 ```text
 initially_zero/
+├── docs/
+│   └── problemas.md
 ├── initially_zero/
 │   ├── __init__.py
 │   ├── app.py
 │   └── schemas.py
 ├── tests/
 │   ├── __init__.py
+│   ├── conftest.py
 │   └── test_app.py
 ├── htmlcov/
 ├── pyproject.toml
@@ -103,7 +106,25 @@ Resposta com status `201 Created`:
 }
 ```
 
-O campo `userPassword` não é incluído na resposta pública. Os dados são armazenados apenas na variável `database` durante a execução da aplicação e são perdidos ao reiniciar o processo.
+O campo `userPassword` não é incluído na resposta pública.
+
+### `GET /users/`
+
+Lista os usuários cadastrados.
+
+Resposta com status `200 OK`:
+
+```json
+[
+  {
+    "userName": "João",
+    "userEmail": "joao@example.com",
+    "userId": 1
+  }
+]
+```
+
+A resposta retorna apenas dados públicos (`UserSchemaPublic`), sem `userPassword`. Os dados são armazenados na variável `database` durante a execução da aplicação e são perdidos ao reiniciar o processo.
 
 ## Modelos Pydantic
 
@@ -142,11 +163,10 @@ O pytest está configurado para:
 - Executar os testes com o cliente de testes do FastAPI
 - Coletar cobertura do pacote `initially_zero`
 
-Os testes estão em `tests/test_app.py`. O teste atual verifica:
+Os testes estão em `tests/`:
 
-- A resposta da rota `GET /`
-- O JSON retornado pela rota
-- O status HTTP `200 OK`
+- `conftest.py`: fornece o fixture `client` com `TestClient` e limpa o `database` em memória antes de cada teste.
+- `test_app.py`: cobre `GET /`, `POST /users/` e `GET /users/`, incluindo a validação de que `userPassword` não aparece na resposta pública.
 
 ## Comandos de tarefa
 
@@ -166,3 +186,7 @@ pytest -s -x --cov=initially_zero -vv
 ```
 
 Após os testes, o relatório de cobertura HTML é gerado na pasta `htmlcov/` pelo hook `post_test`.
+
+## Documentação de problemas
+
+Problemas encontrados durante o desenvolvimento, com causa e resolução, ficam registrados em [`docs/problemas.md`](docs/problemas.md).
