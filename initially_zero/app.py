@@ -24,9 +24,7 @@ def read_root():
 )
 def create_user(user: UserSchema):
     user_with_id = UserDB(
-        userName=user.userName,
-        userEmail=user.userEmail,
-        userPassword=user.userPassword,
+        **user.model_dump(),
         userId=len(database) + 1,
     )
     database.append(user_with_id)
