@@ -1,9 +1,10 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from initially_zero.app import app
+from initially_zero.app import app, database
 
 
 @pytest.fixture
 def client():
+    database.clear()
     return TestClient(app)
